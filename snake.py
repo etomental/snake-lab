@@ -17,13 +17,12 @@ class Snake:
         self.direction = (1, 0)
         self.next_direction = (1, 0)
 
-    def move(self, grow=False):
+    def move(self):
         self.direction = self.next_direction
         head_x, head_y = self.body[0]
         new_head = (head_x + self.direction[0], head_y + self.direction[1])
         self.body.insert(0, new_head)
-        if not grow:
-            self.body.pop()
+        return self.body.pop()
 
     def draw(self):
         self.canvas.delete("snake")
@@ -85,15 +84,27 @@ score = 0
 score_label = tk.Label(root, text="Score: 0", font=("Arial", 14))
 score_label.pack()
 
+cols = WINDOW_WIDTH // CELL_SIZE
+rows = WINDOW_HEIGHT // CELL_SIZE
+
 def game_loop():
     global score
+    removed_tail = snake.move()
     head = snake.body[0]
-    grow = (head == food.position)
-    snake.move(grow=grow)
-    if grow:
+
+    # Коллизии со стенами или собственным хвостом
+    if head[0] < 0 or head[0] >= cols or head[1] < 0 or head[1] >= rows or head in snake.body[1:]:
+        canvas.create_text(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2,
+                           text="GAME OVER", fill="white", font=("Arial", 30))
+        return
+
+    # Поедание еды
+    if head == food.position:
         score += 1
         score_label.config(text=f"Score: {score}")
+        snake.body.append(removed_tail)
         food.spawn()
+
     snake.draw()
     food.draw()
     root.after(150, game_loop)
