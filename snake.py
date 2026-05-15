@@ -12,20 +12,35 @@ FOOD_COLOR = "red"
 class Snake:
     def __init__(self, canvas):
         self.canvas = canvas
-        # TODO: инициализация змейки
-        pass
+        self.body = [(5, 5), (4, 5), (3, 5)]
+        self.direction = (1, 0)
+        self.next_direction = (1, 0)
 
     def move(self):
-        # TODO: движение змейки
-        pass
+        self.direction = self.next_direction
+        head_x, head_y = self.body[0]
+        new_head = (head_x + self.direction[0], head_y + self.direction[1])
+        self.body.insert(0, new_head)
+        self.body.pop()
 
     def draw(self):
-        # TODO: отрисовка змейки
-        pass
+        self.canvas.delete("snake")
+        for x, y in self.body:
+            x1 = x * CELL_SIZE
+            y1 = y * CELL_SIZE
+            x2 = x1 + CELL_SIZE
+            y2 = y1 + CELL_SIZE
+            self.canvas.create_rectangle(x1, y1, x2, y2, fill=SNAKE_COLOR, tag="snake")
 
     def change_direction(self, event):
-        # TODO: смена направления
-        pass
+        if event.keysym == "Up" and self.direction != (0, 1):
+            self.next_direction = (0, -1)
+        elif event.keysym == "Down" and self.direction != (0, -1):
+            self.next_direction = (0, 1)
+        elif event.keysym == "Left" and self.direction != (1, 0):
+            self.next_direction = (-1, 0)
+        elif event.keysym == "Right" and self.direction != (-1, 0):
+            self.next_direction = (1, 0)
 
 class Food:
     def __init__(self, canvas):
@@ -52,6 +67,12 @@ canvas.pack()
 snake = Snake(canvas)
 food = Food(canvas)
 
-# TODO: привязка клавиш и игровой цикл
+def game_loop():
+    snake.move()
+    snake.draw()
+    root.after(150, game_loop)
 
+root.bind("<KeyPress>", snake.change_direction)
+snake.draw()
+game_loop()
 root.mainloop()
